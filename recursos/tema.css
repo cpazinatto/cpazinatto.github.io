@@ -47,48 +47,48 @@
 :root{
   --fundo:#FCFCF9;--texto:#12161C;--apoio:#4A5361;--grade:#DDDFDA;--eixo:#20252C;
   --define:#0A6B47;--exemplo:#0A5CA8;--suavez:#855000;--sobre-suavez:#FFFFFF;
-  --atencao:#B02E0D;--gancho:#6E2AA8;--neutro:#4A5361;--curva-a:#B3186F;--curva-b:#00696F;
+  --atencao:#B02E0D;--gancho:#6E2AA8;--neutro:#4A5361;--curva-a:#B3186F;--curva-b:#006154;--curva-c:#817200;--curva-d:#705CDE;--curva-e:#71330D;
   color-scheme:light;
 }
 :root[data-modo="escuro"]{
   --fundo:#11151C;--texto:#F4F5F0;--apoio:#B9C1CC;--grade:#2E3643;--eixo:#DDE1E7;
   --define:#4ADE9D;--exemplo:#6CC4FF;--suavez:#FFC83D;--sobre-suavez:#11151C;
-  --atencao:#FF8A66;--gancho:#D9A6FF;--neutro:#B9C1CC;--curva-a:#FF7AC6;--curva-b:#5CE1E6;
+  --atencao:#FF8A66;--gancho:#D9A6FF;--neutro:#B9C1CC;--curva-a:#FF7AC6;--curva-b:#77F0FE;--curva-c:#D5B90F;--curva-d:#6975F6;--curva-e:#D75A07;
   color-scheme:dark;
 }
 /* Alto contraste: branco e preto puros, cores mais fechadas no claro e mais abertas no escuro. */
 :root[data-cores="contraste"]{
   --fundo:#FFFFFF;--texto:#000000;--apoio:#2E3540;--grade:#C4C8CE;--eixo:#000000;
   --define:#005C36;--exemplo:#00489A;--suavez:#6B3E00;--sobre-suavez:#FFFFFF;
-  --atencao:#9A1F00;--gancho:#5B1A99;--neutro:#2E3540;--curva-a:#9C0059;--curva-b:#00585D;
+  --atencao:#9A1F00;--gancho:#5B1A99;--neutro:#2E3540;--curva-a:#9C0059;--curva-b:#0F798B;--curva-c:#7D7A15;--curva-d:#6F63E5;--curva-e:#682C0C;
 }
 :root[data-cores="contraste"][data-modo="escuro"]{
   --fundo:#000000;--texto:#FFFFFF;--apoio:#D0D6DE;--grade:#3A424E;--eixo:#FFFFFF;
   --define:#5CF2AE;--exemplo:#8AD3FF;--suavez:#FFD54A;--sobre-suavez:#000000;
-  --atencao:#FFA083;--gancho:#E4BFFF;--neutro:#D0D6DE;--curva-a:#FF94D2;--curva-b:#7CF0F4;
+  --atencao:#FFA083;--gancho:#E4BFFF;--neutro:#D0D6DE;--curva-a:#FF94D2;--curva-b:#9FEDDD;--curva-c:#CCB602;--curva-d:#567BF7;--curva-e:#DF500C;
 }
 /* Papel: fundo creme e tinta quente, menos brilho na tela. */
 :root[data-cores="papel"]{
   --fundo:#F7F1E3;--texto:#2A2118;--apoio:#5C5040;--grade:#E2D9C4;--eixo:#2A2118;
   --define:#1D6638;--exemplo:#1F5491;--suavez:#7F4500;--sobre-suavez:#FFFFFF;
-  --atencao:#A3300E;--gancho:#672B94;--neutro:#5C5040;--curva-a:#9E1960;--curva-b:#0A615D;
+  --atencao:#A3300E;--gancho:#672B94;--neutro:#5C5040;--curva-a:#9E1960;--curva-b:#0F798B;--curva-c:#846A19;--curva-d:#665ADB;--curva-e:#6A2D10;
 }
 :root[data-cores="papel"][data-modo="escuro"]{
   --fundo:#1E1913;--texto:#F1E8D6;--apoio:#C2B59E;--grade:#3A3226;--eixo:#E6DCC8;
   --define:#7DD9A0;--exemplo:#8CC2F0;--suavez:#F2C14E;--sobre-suavez:#1E1913;
-  --atencao:#F79A78;--gancho:#D3AEF5;--neutro:#C2B59E;--curva-a:#F28CC0;--curva-b:#6FD6CF;
+  --atencao:#F79A78;--gancho:#D3AEF5;--neutro:#C2B59E;--curva-a:#F28CC0;--curva-b:#12F8FE;--curva-c:#C8DA10;--curva-d:#567BF7;--curva-e:#C56C0F;
 }
 /* Vibrante: cores saturadas e caixas mais tingidas. No claro, fundo branco (o creme acinzenta as caixas) e tinta índigo; no escuro, fundo roxo
    quase preto e cores neon. Contraste com o fundo de 5,4:1 ou mais em todas as cores. */
 :root[data-cores="vibrante"]{
   --fundo:#FFFFFF;--texto:#1B0B3A;--apoio:#4B3A78;--grade:#D5CCEB;--eixo:#1B0B3A;
   --define:#007A3C;--exemplo:#0047E0;--suavez:#B04A00;--sobre-suavez:#FFFFFF;
-  --atencao:#C80028;--gancho:#8A00D4;--neutro:#4B3A78;--curva-a:#C20072;--curva-b:#00737F;--tinta:14%;
+  --atencao:#C80028;--gancho:#8A00D4;--neutro:#4B3A78;--curva-a:#C20072;--curva-b:#066357;--curva-c:#887606;--curva-d:#5701FF;--curva-e:#772E00;--tinta:14%;
 }
 :root[data-cores="vibrante"][data-modo="escuro"]{
   --fundo:#0D0221;--texto:#FFFFFF;--apoio:#C9BDF2;--grade:#2C1A52;--eixo:#F2EDFF;
   --define:#2BFF88;--exemplo:#3DD5FF;--suavez:#FFE600;--sobre-suavez:#0D0221;
-  --atencao:#FF5E3A;--gancho:#E070FF;--neutro:#C9BDF2;--curva-a:#FF3DB4;--curva-b:#00F5D4;--tinta:18%;
+  --atencao:#FF5E3A;--gancho:#E070FF;--neutro:#C9BDF2;--curva-a:#FF3DB4;--curva-b:#27FAED;--curva-c:#838F1F;--curva-d:#7D93FF;--curva-e:#FE9C74;--tinta:18%;
 }
 
 *{box-sizing:border-box}
@@ -101,9 +101,9 @@ math{font-family:var(--f-math)}
 /* Texto dentro de fórmula (\text{...}) na letra do texto (10/11/2026): a Luciole Math não tem letras acentuadas, e o Chrome
    montava o í com o i de ponto e o acento solto. */
 math mtext{font-family:var(--f-texto)}
-/* Cores dentro da fórmula (\ca, \cb, \cc; regra "Aula sem saltos", 19/11/2026): a e b com o papel fixo das curvas, c o pedaço que muda. */
-math mrow.ca{color:var(--curva-a)}math mrow.cb{color:var(--curva-b)}
-math mrow.cc{background:color-mix(in srgb,var(--atencao) 18%,transparent);border-radius:.25em;box-shadow:0 0 0 .12em color-mix(in srgb,var(--atencao) 18%,transparent);margin-inline:.12em}
+/* Cores dentro da fórmula (\ca a \ce; regra "Aula sem saltos", 19/11/2026; c, d, e em 06/12/2026): as cinco cores das curvas; \muda, o fundo do pedaço que muda (antes \cc). */
+math mrow.ca{color:var(--curva-a)}math mrow.cb{color:var(--curva-b)}math mrow.cc{color:var(--curva-c)}math mrow.cd{color:var(--curva-d)}math mrow.ce{color:var(--curva-e)}
+math mrow.cm{background:color-mix(in srgb,var(--atencao) 18%,transparent);border-radius:.25em;box-shadow:0 0 0 .12em color-mix(in srgb,var(--atencao) 18%,transparent);margin-inline:.12em}
 /* A sombra do destaque passa .12em da fórmula: a margem guarda essa folga, para o destaque não encostar no vizinho (19/11/2026,
    professor, no T26: "afastar um pouco"). O pedaço seguinte da mesma linha do <conta> (||) fica só com o espaço de antes
    ("Resolva esse espaço adicional nos iguais"). */
@@ -318,6 +318,7 @@ table.casas th,table.casas td{vertical-align:baseline}
 table.casas td{text-align:left}
 /* Derivação em duas colunas (19/11/2026, T26, quadro 6): o que se faz à esquerda, a conta à direita, uma linha por passo. */
 table.passos-conta{width:100%}
+.folgada table.passos-conta td{padding-top:.9cqw;padding-bottom:.9cqw}.folgada.pouca table.passos-conta td{padding-top:.38cqw;padding-bottom:.38cqw}
 table.passos-conta td{text-align:left;vertical-align:baseline;padding:.3cqw .6cqw}
 table.passos-conta td.r{width:1%;white-space:nowrap;color:var(--texto);padding-left:0}
 table.passos-conta td.r.t{white-space:normal;color:var(--apoio)}
@@ -351,7 +352,7 @@ table.qs{align-self:center;margin:0 auto;font-size:calc(3.2cqw*var(--tam))}
 .col .qs .s{min-width:3.4cqw}
 .col .qs td.r{padding-right:1cqw}
 /* Nome de curva no texto, na cor dela (18/11/2026): a legenda diz qual é qual sem depender do traço. */
-.cor-a{color:var(--curva-a);font-weight:700}.cor-b{color:var(--curva-b);font-weight:700}
+.cor-a{color:var(--curva-a);font-weight:700}.cor-b{color:var(--curva-b);font-weight:700}.cor-c{color:var(--curva-c);font-weight:700}.cor-d{color:var(--curva-d);font-weight:700}.cor-e{color:var(--curva-e);font-weight:700}
 .qs .mais{color:var(--curva-b);font-weight:700}
 .qs .menos{color:var(--curva-a);font-weight:700}
 .qs tr.res td{border-top:.3cqw solid var(--eixo);font-weight:700}
@@ -370,13 +371,15 @@ mrow.barra-dz{border-top:.065em solid currentColor;padding-top:.1em}
 .venn .el{font-size:24px}
 .venn .rot{font-size:30px;font-weight:700}
 .venn .nome{font-size:20px;opacity:.8}
-.venn .uni{font-size:22px;opacity:.75}
+.venn .uni{font-size:22px;opacity:.75}.venn .uni.letra{font-size:30px;font-style:italic;font-weight:700;opacity:1}
 .venn .num{font-size:42px;font-weight:700}
 .venn .el.av{font-size:20px}
 /* Cada cerca na cor do seu conjunto, com fundo leve (23/11/2026) */
 .venn circle.ct.cj-a{stroke:var(--curva-a);fill:color-mix(in srgb,var(--curva-a) 7%,transparent)}
 .venn circle.ct.cj-b{stroke:var(--curva-b);fill:color-mix(in srgb,var(--curva-b) 7%,transparent)}
 .venn circle.ct.cj-c{stroke:var(--suavez);fill:color-mix(in srgb,var(--suavez) 7%,transparent)}
+/* fundo="0" (25/11/2026, T01 de Matemática I): só a região pintada tem cor. */
+.venn.semfundo circle.ct{fill:none}
 .venn text.rot.cj-a{fill:var(--curva-a)} .venn text.rot.cj-b{fill:var(--curva-b)} .venn text.rot.cj-c{fill:var(--suavez)}
 /* Itens da lista como fichas na cor do conjunto (23/11/2026) */
 .venn .tk circle,.venn .tk rect{stroke-width:3}
@@ -390,7 +393,9 @@ mrow.barra-dz{border-top:.065em solid currentColor;padding-top:.1em}
 .fichas text.fx-c{fill:var(--apoio)}
 .fichas .tkt{font-size:38px}
 /* Colegas desenhados, ícones e balões de fala (23/11/2026, tema/montagem/36-personagens.py) */
-.avatar{display:inline-block;vertical-align:middle;height:auto;flex:none}
+.avatar{display:inline-block;vertical-align:middle;height:auto;flex:none;overflow:visible}
+/* Modo escuro: traço claro por fora do cabelo e do boné dos colegas, em todo lugar em que aparecem (25/11/2026). */
+:root[data-modo="escuro"] .av-cab{stroke:color-mix(in srgb,var(--texto) 72%,transparent);stroke-width:4;stroke-linejoin:round;paint-order:stroke}
 .icone{display:inline-block;width:1.6em;height:auto;vertical-align:middle}
 .icone.ic-a .ic-f{fill:var(--curva-a)}
 .icone.ic-b .ic-f{fill:var(--curva-b)}
@@ -404,6 +409,7 @@ mrow.barra-dz{border-top:.065em solid currentColor;padding-top:.1em}
 .fala .balao::after{left:-1.7cqw;top:1.83cqw;border-width:.97cqw 1.48cqw .97cqw 0;border-right-color:var(--sup,var(--fundo))}
 .turma{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:1.1cqw;margin-top:1cqw;text-align:center;font-size:.8em}
 .turma .aluno .avatar{width:100%}
+.turma .aluno>div:not(.marcas){padding-top:1.1cqw}/* o nome não encosta na camiseta (25/11/2026) */
 .turma .marcas{display:flex;justify-content:center;gap:.5cqw;min-height:3.4cqw;margin-top:.3cqw}
 .turma .marcas .icone{width:3.2cqw}
 .tradutor{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw 1.6cqw;margin-top:.4cqw}
@@ -433,11 +439,17 @@ p.regra{border-left:.6cqw solid var(--define);background:color-mix(in srgb,var(-
 .flechas{display:block;margin:auto;max-width:100%;height:auto;overflow:visible}
 .flechas .ct{fill:none;stroke:var(--eixo);stroke-width:3.5}
 .flechas text{fill:var(--texto);font-family:var(--f-texto);paint-order:stroke;stroke:var(--sup,var(--fundo));stroke-width:5px;stroke-linejoin:round}
-.flechas .el{font-size:34px}.flechas .rot{font-size:34px;font-weight:700}.flechas .dest{font-size:22px;fill:var(--curva-b)}
+.flechas .el{font-size:34px}.flechas .rot{font-size:34px;font-weight:700}.flechas .dest{font-size:28px;fill:var(--curva-b)}
 .flechas .seta path{fill:none;stroke-width:3.5;stroke-linecap:round}
-.flechas .seta.a path{stroke:var(--curva-a)}.flechas .seta.b path{stroke:var(--curva-b)}.flechas .seta.ruim path{stroke:var(--atencao,#e0573c)}
-.flechas .seta path.ponta{stroke:none}.flechas .seta.a path.ponta{fill:var(--curva-a)}.flechas .seta.b path.ponta{fill:var(--curva-b)}.flechas .seta.ruim path.ponta{fill:var(--atencao,#e0573c)}
+.flechas .seta.a path{stroke:var(--curva-a)}.flechas .seta.b path{stroke:var(--curva-b)}.flechas .seta.n path{stroke:var(--texto);stroke-dasharray:9 6}.flechas .seta.ruim path{stroke:var(--atencao,#e0573c)}
+.flechas .seta path.ponta{stroke:none}.flechas .seta.a path.ponta{fill:var(--curva-a)}.flechas .seta.b path.ponta{fill:var(--curva-b)}.flechas .seta.n path.ponta{fill:var(--texto)}.flechas .seta.ruim path.ponta{fill:var(--atencao,#e0573c)}
 .flechas .realce{fill:none;stroke:var(--curva-b);stroke-width:3;stroke-dasharray:7 5}.flechas .realce.ruim{stroke:var(--atencao,#e0573c)}
+/* Domínio, contradomínio e imagem (24/11/2026, docs/regras-elaboracao-aulas.md): domínio na cor a, contradomínio no neutro, imagem na
+   cor b, no realce e na legenda; conjunto inteiro realça o oval, parte dele leva anéis (imagem cheios, domínio tracejados). */
+.flechas .realce.im{stroke:var(--curva-b);stroke-dasharray:none;stroke-width:4.5}.flechas .realce.dom{stroke:var(--curva-a);stroke-width:4;stroke-dasharray:9 6}
+.flechas .realce.icone{stroke-width:3.5}.flechas .realce.dom.icone{stroke-dasharray:6 4}
+.flechas .realce-ct{fill:var(--neutro);fill-opacity:.13;stroke:var(--neutro);stroke-width:7}.flechas .realce-ct.dom{fill:var(--curva-a);stroke:var(--curva-a);fill-opacity:.1}
+.flechas .dest{font-weight:700}.flechas .dest.dom{fill:var(--curva-a)}.flechas .dest.cd{fill:var(--neutro)}.flechas .dest.im{fill:var(--curva-b)}
 /* Tabela ligada ao controle (<tabela segue>, 22/11/2026). */
 table.lig{border-collapse:collapse;margin:auto;font-variant-numeric:tabular-nums}
 table.lig th,table.lig td{padding:.25em .9em;border-bottom:2px solid var(--grade);text-align:center}
@@ -475,6 +487,7 @@ table.lig tr.acesa td{background:color-mix(in srgb,var(--curva-a) 16%,transparen
 /* Reta tangente: sólida e mais fina que as curvas, para não disputar com o tracejado do gráfico original. */
 .graf .b.tg{stroke-dasharray:none;stroke-linecap:round;stroke-width:4}
 .graf .guia{stroke:var(--apoio);stroke-width:2.5;stroke-dasharray:6 7}
+.graf .guia.fina{stroke-dasharray:none;stroke-width:1.5}
 .graf .cheia.a{fill:var(--curva-a);stroke:var(--curva-a)}
 .graf .cheia.b{fill:var(--curva-b);stroke:var(--curva-b);stroke-dasharray:none}
 .graf .cheia{stroke-width:2}
@@ -482,6 +495,7 @@ table.lig tr.acesa td{background:color-mix(in srgb,var(--curva-a) 16%,transparen
 .graf .cheia.original{fill:var(--apoio);stroke:var(--apoio);stroke-dasharray:none}
 /* Ponto neutro sólido (cheia neutra, 21/11/2026): na cor do texto, como o fn neutra; antes saía sem classe pintada (preto, sumido no escuro). */
 .graf .cheia.original.sol{fill:var(--texto);stroke:var(--texto)}
+.graf .sombra,.graf .sombra-p,.graf .guia-s{fill:none;stroke-linejoin:round}.graf .sombra{stroke-width:8;stroke-linecap:butt}.graf .sombra-p{stroke-width:5;stroke-linecap:round}.graf .guia-s{stroke-width:3.2;stroke-dasharray:7 7}
 .graf .aberta{fill:var(--sup,var(--fundo));stroke-width:4.5;stroke-dasharray:none}
 .graf .seta{stroke:var(--eixo);stroke-width:3.5;fill:none}
 /* Campo de direções (18/11/2026): traços finos na cor de apoio, atrás das curvas; o traço isolado (traco) na cor da classe. Linha de fase
@@ -505,11 +519,24 @@ table.lig tr.acesa td{background:color-mix(in srgb,var(--curva-a) 16%,transparen
 .graf path.cheia{stroke:none}
 .graf .seta.a{stroke:var(--curva-a)}.graf .seta.b{stroke:var(--curva-b);stroke-dasharray:none;stroke-linecap:round}
 .graf .lb{font-size:28px;font-weight:400;font-style:italic}
+/* Número de eixo desenhado à mão (eixos="0"), "rotulo num": reto e do tamanho dos números dos eixos (24/11/2026, T04 de Matemática I). */
+.graf .lb.sinal{font-size:42px;font-weight:700;font-style:normal}
+.graf .lb.num{font-style:normal;font-size:24px;fill:var(--texto)}
 .graf .lbf{font-size:32px;line-height:60px;color:var(--texto)}
 .graf .lbf.a{color:var(--curva-a)}.graf .lbf.b{color:var(--curva-b)}.graf .lbf.original{color:var(--apoio)}
 .graf .lb.a{fill:var(--curva-a);stroke:var(--sup,var(--fundo))}
 .graf .lb.b{fill:var(--curva-b);stroke:var(--sup,var(--fundo));stroke-dasharray:none}
+/* Terceira a quinta cor das curvas (06/12/2026): c, d e e, como a e b, nos traços, pontos, rótulos e setas. */
+.graf .c{stroke:var(--curva-c)}.graf .d{stroke:var(--curva-d)}.graf .e{stroke:var(--curva-e)}
+.graf .c.sol,.graf .d.sol,.graf .e.sol{stroke-dasharray:none;stroke-linecap:round}
+.graf .cheia.c{fill:var(--curva-c);stroke:var(--curva-c)}.graf .cheia.d{fill:var(--curva-d);stroke:var(--curva-d)}.graf .cheia.e{fill:var(--curva-e);stroke:var(--curva-e)}
+.graf .lbf.c{color:var(--curva-c)}.graf .lbf.d{color:var(--curva-d)}.graf .lbf.e{color:var(--curva-e)}
+.graf .lb.c{fill:var(--curva-c);stroke:var(--sup,var(--fundo))}.graf .lb.d{fill:var(--curva-d);stroke:var(--sup,var(--fundo))}.graf .lb.e{fill:var(--curva-e);stroke:var(--sup,var(--fundo))}
+.graf .pt.c{fill:var(--curva-c);stroke:none}.graf .pt.d{fill:var(--curva-d);stroke:none}.graf .pt.e{fill:var(--curva-e);stroke:none}
+.graf .seta.c{stroke:var(--curva-c)}.graf .seta.d{stroke:var(--curva-d)}.graf .seta.e{stroke:var(--curva-e)}
 .graf .lb.original{fill:var(--apoio);stroke:var(--sup,var(--fundo));stroke-width:5px;stroke-dasharray:none}
+/* Rótulo neutro (30/11/2026, T08 de Matemática I): na cor do texto; sem a regra, saía preto e sumia no modo escuro. */
+.graf .lb.neutra{fill:var(--texto);stroke:var(--sup,var(--fundo));stroke-dasharray:none}
 .circ line,.circ rect,.circ path{stroke:var(--eixo);stroke-width:3.5;fill:none}
 /* Cantos e pontas redondos: com a junção em ponta, padrão do SVG, os ângulos agudos (vértice de pirâmide, de trapézio)
    ganham um esporão que passa do canto. */
@@ -541,8 +568,14 @@ table.lig tr.acesa td{background:color-mix(in srgb,var(--curva-a) 16%,transparen
 .controle input:active{cursor:grabbing}
 .controle input::-webkit-slider-runnable-track{height:.6cqw;border-radius:.3cqw;background:var(--apoio)}
 .controle input::-webkit-slider-thumb{-webkit-appearance:none;width:2.6cqw;height:2.6cqw;margin-top:-1cqw;border-radius:50%;background:var(--curva-a);border:.3cqw solid var(--fundo);box-shadow:0 0 0 .15cqw var(--curva-a)}
+.controle.cor-b .valor{color:var(--curva-b)}.controle.cor-b input::-webkit-slider-thumb{background:var(--curva-b);box-shadow:0 0 0 .15cqw var(--curva-b)}.controle.cor-b input::-moz-range-thumb{background:var(--curva-b)}
+.controle.cor-c .valor{color:var(--curva-c)}.controle.cor-c input::-webkit-slider-thumb{background:var(--curva-c);box-shadow:0 0 0 .15cqw var(--curva-c)}.controle.cor-c input::-moz-range-thumb{background:var(--curva-c)}
+.controle.cor-d .valor{color:var(--curva-d)}.controle.cor-d input::-webkit-slider-thumb{background:var(--curva-d);box-shadow:0 0 0 .15cqw var(--curva-d)}.controle.cor-d input::-moz-range-thumb{background:var(--curva-d)}.controle.cor-e .valor{color:var(--curva-e)}.controle.cor-e input::-webkit-slider-thumb{background:var(--curva-e);box-shadow:0 0 0 .15cqw var(--curva-e)}.controle.cor-e input::-moz-range-thumb{background:var(--curva-e)}
 .controle.escolhido .valor{text-decoration:underline;text-decoration-thickness:.25cqw;text-underline-offset:.5cqw}
 .geral .controles{pointer-events:none}
+/* Gráfico com controle: arrastar não seleciona os números (25/11/2026). arrastar="1": o arrasto no desenho move o controle. */
+.anima svg.graf{-webkit-user-select:none;user-select:none}
+svg.graf.arrasta{touch-action:none;cursor:grab}svg.graf.arrasta.pego{cursor:grabbing}.geral svg.graf.arrasta{touch-action:auto;cursor:inherit}
 
 /* Controles de projeção */
 .ctl{position:fixed;right:10px;bottom:10px;max-width:calc(100vw - 20px);display:flex;flex-wrap:wrap;justify-content:flex-end;white-space:nowrap;gap:4px;align-items:center;opacity:0;transition:opacity .2s;z-index:9;
@@ -559,6 +592,8 @@ table.lig tr.acesa td{background:color-mix(in srgb,var(--curva-a) 16%,transparen
 .atalhos .varios b{font-weight:400;margin-right:6px}
 .atalhos .varios b.esc{font-weight:700;color:var(--curva-a)}
 .geral .atalhos{display:none!important}
+/* Janela pequena: a dica cobria o título do quadro (25/11/2026); as teclas seguem valendo. */
+@media (max-width:900px){.ctl.atalhos{display:none!important}}
 
 /* Índice retrátil da aula (12/11/2026, do mock em ../mock-layout/aula.html). Só aparece quando chamado; fixado, o quadro
    encolhe para o lado em vez de ficar por baixo. As medidas são em px: o índice é da tela, não do quadro. */
@@ -644,6 +679,10 @@ body.fixo .prog{left:var(--larg-ind)}
 .graf .reg{stroke:none;fill:var(--curva-a);fill-opacity:.22}
 .graf .reg.b{fill:var(--curva-b);fill-opacity:.24}
 .graf .reg.original{fill:var(--apoio);fill-opacity:.16}
+.graf .reg.agua{fill:#3b8fd0;fill-opacity:.2}.graf .agua:not(.reg){fill:none;stroke:#3b8fd0;stroke-width:3;stroke-dasharray:none}
+/* Desenho cheio que se move no gráfico (instrução forma): o golfinho do T05 de Matemática I. */
+.graf polyline.forma{fill:#7f9bb3;stroke:var(--texto);stroke-width:2.5;stroke-dasharray:none;stroke-linejoin:round}
+.graf polyline.forma.olho{fill:#10202c;stroke:none}
 .graf .riem{fill:var(--curva-a);fill-opacity:.2;stroke:var(--curva-a);stroke-width:2.5;stroke-dasharray:none;stroke-linejoin:round}
 .graf .riem.b{fill:var(--curva-b);stroke:var(--curva-b)}
 .graf polyline.pol{stroke-width:4;stroke-dasharray:none;stroke-linecap:round}

@@ -26,7 +26,8 @@
     if(!qs.length)return;
     qs.forEach(function(q,k){q.classList.toggle('ativo',k===i)});
     // data-ate: o elemento some depois desse passo (19/11/2026, T03: o triângulo da inclinação só no passo do seu ponto).
-    [].forEach.call(qs[i].querySelectorAll('[data-passo]'),function(e){e.classList.toggle('oculto',+e.dataset.passo>passo||(!!e.dataset.ate&&passo>+e.dataset.ate))});
+    // Sem data-passo, o elemento está à vista desde o primeiro passo (25/11/2026, T01 a T03 de Matemática I: o data-ate sozinho era ignorado).
+    [].forEach.call(qs[i].querySelectorAll('[data-passo],[data-ate]'),function(e){e.classList.toggle('oculto',+(e.dataset.passo||1)>passo||(!!e.dataset.ate&&passo>+e.dataset.ate))});
     ajustarRadicais(qs[i]);ajustarSinais(qs[i]);
     pintarAnimacoes();marcarEscolhido();
     var c=document.getElementById('cont');if(c)c.textContent=lista?(i+1)+' / '+qs.length:qs[i].dataset.n?qs[i].dataset.n+' / '+numerados:'Seção '+secDe[i];
@@ -70,8 +71,50 @@
         gr.forEach(function(p,k){var d=(alvo-xs[k])/esc;if(d>.5)p[0].style.paddingInlineStart=(d/parseFloat(getComputedStyle(p[0]).fontSize)).toFixed(3)+'em'})});
     });
   }
+  // Números em coluna de tabela alinhados pelo algarismo das unidades (06/12/2026, professor, T10 da Matemática I, quadro 22:
+  // "Tem uns problemas de alinhamento com relação ao - e os números, não?"). Numa coluna em que toda célula é só um número (ou
+  // vazia, ou lacuna), o fim da parte inteira de cada número (o sinal fica à esquerda, a vírgula e as casas à direita) vai para
+  // a mesma vertical; o cabeçalho curto da coluna (a letra) termina nela também. Só desloca o conteúdo (position:relative), sem
+  // mudar a largura das colunas; a vertical fica onde todos cabem na célula, o mais perto possível de onde já estavam.
+  function alinharNumeros(q){
+    var NUM=/^[−\-+]?\d+(?:[    ]\d{3})*(?:,\d+)?$/;
+    [].forEach.call(q.querySelectorAll('table'),function(t){
+      if(t.closest('svg')||t.classList.contains('passos-conta'))return;
+      // Tabela deitada (x e f(x) em linhas, o nome à esquerda): cada coluna é um par, centralizado; alinhar as unidades deixaria a
+      // linha do x com espaços desiguais. Fica como está.
+      if(t.rows.length&&[].every.call(t.rows,function(tr){return tr.cells.length&&tr.cells[0].tagName==='TH'})&&[].some.call(t.rows[0].cells,function(c,i){return i>0&&c.tagName==='TD'}))return;
+      var cols={};
+      // Coluna de cada célula contando as que descem de linhas de cima (rowspan), como no pote do T08 da Matemática I.
+      var ocup=[];
+      [].forEach.call(t.rows,function(tr,y){var x=0;ocup[y]=ocup[y]||[];[].forEach.call(tr.cells,function(c){
+        while(ocup[y][x])x++;var k=x;
+        for(var dy=0;dy<c.rowSpan;dy++){ocup[y+dy]=ocup[y+dy]||[];for(var dx=0;dx<c.colSpan;dx++)ocup[y+dy][x+dx]=1}
+        x+=c.colSpan;if(c.colSpan===1)(cols[k]=cols[k]||[]).push(c)})});
+      Object.keys(cols).forEach(function(k){
+        var nums=[],cab=[],ok=true;
+        cols[k].forEach(function(c){
+          var s=c.textContent.replace(/\s+/g,'');
+          if(c.tagName==='TH'){if(s.length&&s.length<=2&&!c.querySelector('.lacuna'))cab.push(c);return}
+          if(!s||c.querySelector('.lacuna'))return;
+          if(NUM.test(s))nums.push(c);else ok=false});
+        if(!ok||nums.length<2)return;
+        var esc=t.offsetWidth?t.getBoundingClientRect().width/t.offsetWidth:1;
+        var todas=nums.concat(cab).map(function(c){
+          var sp=c.querySelector(':scope>.alnum');
+          if(!sp){sp=document.createElement('span');sp.className='alnum';while(c.firstChild)sp.appendChild(c.firstChild);c.appendChild(sp)}
+          sp.style.left='';
+          var r=sp.getBoundingClientRect(),f=0,cs=getComputedStyle(c),cr=c.getBoundingClientRect();
+          if(c.tagName==='TD'){var tw=document.createTreeWalker(sp,NodeFilter.SHOW_TEXT),n;
+            while((n=tw.nextNode())){var i=n.textContent.indexOf(',');if(i>=0){var g=document.createRange();g.setStart(n,i);g.setEnd(sp,sp.childNodes.length);f=g.getBoundingClientRect().width;break}}}
+          return {sp:sp,x:r.right-f,int:r.width-f,frac:f,L:cr.left+(parseFloat(cs.paddingLeft)||0)*esc,R:cr.right-(parseFloat(cs.paddingRight)||0)*esc}});
+        var lo=Math.max.apply(null,todas.map(function(o){return o.L+o.int})),hi=Math.min.apply(null,todas.map(function(o){return o.R-o.frac}));
+        var med=todas.reduce(function(s,o){return s+o.x},0)/todas.length,alvo=lo>hi?lo:Math.min(Math.max(med,lo),hi);
+        todas.forEach(function(o){var d=(alvo-o.x)/esc;if(Math.abs(d)>=.3){o.sp.style.position='relative';o.sp.style.left=(d/(parseFloat(getComputedStyle(o.sp).fontSize)||16)).toFixed(3)+'em'}});
+      });
+    });
+  }
   function ajustarSinais(q){
-    alinharLinhas(q);
+    alinharLinhas(q);alinharNumeros(q);
     // Linha sem sinal (o lado esquerdo da conta, "De onde paramos: lim …") larga demais empurrava a coluna dos "=" para a direita e
     // espremia o resto da conta (19/11/2026, T09). Passando de um quarto da tabela, ela vai para a coluna dos sinais: os "=" de baixo ficam sob o começo dela.
     [].forEach.call(q.querySelectorAll('table.passos-conta'),function(t){
@@ -90,8 +133,25 @@
       m.style.marginInlineStart=(-(w-wb)/2/parseFloat(getComputedStyle(m).fontSize)).toFixed(3)+'em';
     });
   }
+  // Lacunas iguais (30/11/2026, professor: "Sim", depois das revisões do T01 da Matemática I): com data-lacunas-iguais, as lacunas
+  // de cada grupo (a mesma coluna de uma tabela, a mesma lista numerada ou a mesma linha) ficam com a largura da maior, para a largura não entregar
+  // o tamanho da resposta. Em em, para acompanhar o tamanho do quadro; a resposta escondida já ocupa a largura dela.
+  function igualarLacunas(q){
+    if(!document.documentElement.hasAttribute('data-lacunas-iguais'))return;
+    var gr={};[].forEach.call(q.querySelectorAll('.lacuna'),function(l){l.style.minWidth=l.dataset.mw||l.style.minWidth;l.dataset.mw=l.style.minWidth;
+      var td=l.closest('td'),g=td?null:(function(){var ps=l.closest('.pistas');if(ps&&[].every.call(ps.querySelectorAll(':scope>.pista'),function(x){return x.querySelectorAll('.lacuna').length<=1}))return ps;return l.closest('p')||q})(),k=td?('t'+[].indexOf.call(q.querySelectorAll('table'),td.closest('table'))+':'+td.cellIndex):('g'+[].indexOf.call(q.querySelectorAll('*'),g));(gr[k]=gr[k]||[]).push(l)});
+    for(var k in gr){var ls=gr[k];if(ls.length<2)continue;
+      var mx=0;ls.forEach(function(l){var f=parseFloat(getComputedStyle(l).fontSize)||16;mx=Math.max(mx,l.getBoundingClientRect().width/f)});
+      var antes=ls.map(function(l){return l.style.minWidth}),h0=fundo(q),d0=direita(q);
+      ls.forEach(function(l){var f=parseFloat(getComputedStyle(l).fontSize)||16,w=l.getBoundingClientRect().width/f;if(w<mx-0.05)l.style.minWidth=(mx).toFixed(2)+'em'});
+      // Salvaguarda: se igualar fizer o quadro crescer além do pé (linha que quebra numa coluna estreita), o grupo volta ao que era.
+      var r=q.getBoundingClientRect();if(fundo(q)>Math.max(h0,limiteQ(q))+1||direita(q)>Math.max(d0,r.right-r.width*0.02)+1)ls.forEach(function(l,i){l.style.minWidth=antes[i]})}
+  }
+  function fundo(q){var inn=q.querySelector('.in'),b=0;if(!inn)return 0;[].forEach.call(inn.children,function(c){b=Math.max(b,c.getBoundingClientRect().bottom)});return b}
+  function direita(q){var inn=q.querySelector('.in'),d=0;if(!inn)return 0;[].forEach.call(inn.querySelectorAll('*'),function(c){if(c.closest('svg')&&c.tagName.toLowerCase()!=='svg')return;var b=c.getBoundingClientRect();if(b.width)d=Math.max(d,b.right)});return d}
+  function limiteQ(q){var pe=q.querySelector('.pe'),r=q.getBoundingClientRect();return pe?pe.getBoundingClientRect().top-r.width*0.004:r.bottom-r.height*0.035}
   function ajustarTudo(){
-    qs.forEach(function(q){var a=q.classList.contains('ativo');q.classList.add('ativo');ajustarRadicais(q);ajustarSinais(q);if(!a)q.classList.remove('ativo')});
+    qs.forEach(function(q){var a=q.classList.contains('ativo');q.classList.add('ativo');ajustarRadicais(q);ajustarSinais(q);igualarLacunas(q);if(!a)q.classList.remove('ativo')});
   }
   function ajustarTudoLista(){ajustarTudo();var m=document.querySelector('main');if(lista&&m)ajustarRadicais(m)}
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ajustarTudoLista);else ajustarTudoLista();
@@ -230,7 +290,7 @@
     var corteC=[new T.Plane(new T.Vector3(0,-1,0),H/2+1e-4),new T.Plane(new T.Vector3(0,1,0),H/2+1e-4)];
     var vao=Math.max(2,H),esp=vao*.012;
     function ler(){var cs=getComputedStyle(el),c=function(n){return new T.Color((cs.getPropertyValue(n)||'#888').trim())};
-      cores={a:c('--curva-a'),b:c('--curva-b'),c:c('--gancho'),apoio:c('--apoio'),texto:c('--texto')}}
+      cores={a:c('--curva-a'),b:c('--curva-b'),c:c('--curva-c'),apoio:c('--apoio'),texto:c('--texto')}}
     function z(f,x,y,p){var q=Object.assign({},p);q.y=y;var v=f(x,q,F);return isFinite(v)?v:1e6}
     function por(o){grupo.add(o);objs.push(o)}
     function malha(f,cor,p){var pos=[],idx=[],lin=[];
@@ -577,6 +637,18 @@
         controlesAtivos().forEach(function(o,n){if(o.a===a&&o.c.nome===c.dataset.nome&&(qs[i].escolhido||0)!==n)escolher(n)})});
       // Sem foco no controle, as setas e o passador seguem navegando pelos quadros.
       c.addEventListener('pointerup',function(){c.blur()})});
+    // arrastar="1": o ponteiro perto do ponto (o valor do controle é a coordenada x) puxa o controle; longe dele, o arrasto do dedo
+    // segue virando o quadro (data-pego diz ao 07-toque-teclas.js que este toque é do gráfico).
+    if(svg.classList.contains('arrasta')){var cA=d.controles.filter(function(c){return !c.mudo})[0],eA=entradas[cA.nome],pego=null;
+      var xDe=function(ev){var m=svg.getScreenCTM().inverse();return new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m).x};
+      svg.addEventListener('pointerdown',function(ev){delete svg.dataset.pego;
+        if(ev.button||raiz.classList.contains('geral'))return;var px=xDe(ev);if(Math.abs(px-X(a.v[cA.nome]))>110)return;
+        svg.dataset.pego='1';pego=px-X(a.v[cA.nome]);svg.classList.add('pego');try{svg.setPointerCapture(ev.pointerId)}catch(x){}});
+      svg.addEventListener('pointermove',function(ev){if(pego===null)return;
+        eA.value=d.x0+(xDe(ev)-pego-d.esq)/d.ux;eA.dispatchEvent(new Event('input',{bubbles:true}))});
+      ['pointerup','pointercancel'].forEach(function(n){svg.addEventListener(n,function(){pego=null;svg.classList.remove('pego')})});
+      // O clique que fecha o arrasto não avança o quadro.
+      svg.addEventListener('click',function(ev){if(svg.dataset.pego){delete svg.dataset.pego;ev.stopPropagation()}})}
     // Parâmetros derivados (deriva): soma de Riemann e comprimento da poligonal, refeitos antes de cada desenho.
     a.derivar=(d.derivados||[]).map(function(o){var f=compilar(o.f),de=compilar(o.de),ate=compilar(o.ate),nn=compilar(o.n);return function(p){
       var a0=de(0,p,F),b0=ate(0,p,F),n=Math.max(1,Math.round(nn(0,p,F))),h=(b0-a0)/n,v=0,k;
@@ -615,14 +687,15 @@
     if(!a.segue)animacoes.forEach(function(b){if(!b.segue||b.q!==a.q)return;
       b.d.controles.forEach(function(c){if(c.nome in a.v)b.v[c.nome]=a.v[c.nome]});b.derivar.forEach(function(f){f(b.v)});b.acoes.forEach(function(f){f(b.v)})});
     a.d.controles.forEach(function(c){var e=a.entradas[c.nome];if(!e)return;e.value=a.v[c.nome];
-      e.closest('.controle').querySelector('output').textContent=forma(c,a.v[c.nome],casasDe(c,a.d.casas))});
+      var out=e.closest('.controle').querySelector('output');if(out)out.textContent=forma(c,a.v[c.nome],casasDe(c,a.d.casas))});
   }
   // A coluna do valor fica com a largura do maior texto possível, a mesma em todos os controles do gráfico: a barra não muda de tamanho nem de lugar.
   function medirValores(a){
     if(!a.q.classList.contains('ativo'))return;
     var maior=0,vals=[];
     a.d.controles.forEach(function(c){var e=a.entradas[c.nome];if(!e)return;
-      var val=e.closest('.controle').querySelector('.valor'),out=val.querySelector('output'),antes=out.textContent,passo=c.pi?c.grade/2:c.grade;
+      var val=e.closest('.controle').querySelector('.valor'),out=val.querySelector('output');if(!out)return; // valor="nao"
+      var antes=out.textContent,passo=c.pi?c.grade/2:c.grade;
       val.style.minWidth='0';vals.push(val);
       var testar=function(v){out.textContent=forma(c,v,casasDe(c,a.d.casas));maior=Math.max(maior,val.getBoundingClientRect().width)};
       for(var k=0,n=Math.round((c.max-c.min)/passo);k<=n;k++)testar(c.min+k*passo);
@@ -703,7 +776,7 @@
   // Na lista: o passo conta todos os passos da questão; no último, o aviso diz para onde › leva.
   function barraLista(){var grupo=qs.filter(function(q){return q.dataset.q===qs[i].dataset.q}),feitos=0,total=0;
     grupo.forEach(function(q){var m=maxPasso(q);if(qs.indexOf(q)<i)feitos+=m;total+=m});
-    var g=grupoDe(qs[i].dataset.q),s=document.getElementById('vpasso');if(s)s.textContent=(g?g.nome+' · ':'')+'passo '+(feitos+passo)+' de '+total;
+    var g=grupoDe(qs[i].dataset.q),s=document.getElementById('vpasso');if(s)s.textContent=(g?g.nome+' · ':'')+(innerWidth<=620?(feitos+passo)+'/'+total:'passo '+(feitos+passo)+' de '+total); // no celular, curto: o botão › não pode sair da tela (25/11/2026)
     var ult=feitos+passo>=total,seg=ult?seguinte():null,b=document.querySelector('.barra [data-v=prox]');
     if(b)b.setAttribute('aria-label',!ult?'Próximo passo':seg?'Seguir para '+seg.nome:'Fechar');
     var f=document.querySelector('.fim-q');if(f){f.classList.toggle('ver',ult);f.textContent=ult&&g?'Fim de '+g.nome+'. '+(seg?'› segue para '+seg.nome+'; Esc volta à página.':'› ou Esc volta à página.'):''}
@@ -903,7 +976,10 @@
   // No índice do visor, a resolução de uma questão mostra só os passos dela (13/11/2026); as partes do módulo, todas as partes.
   function montarGL(){var f=lerFeitas(),h='',at=grupoDe(qs[i].dataset.q);
     grupos.filter(function(g){return at&&at.art?g===at:!g.art}).forEach(function(g){var ok=g.art&&f[g.art.id];h+='<div class="g'+(ok?' ok':'')+'">'+g.nome+'</div>';
-      g.ks.forEach(function(k,j){h+='<button class="item" data-k="'+k+'"><span class="n">'+(j+1)+'/'+g.ks.length+'</span><span class="t"></span></button>'})});
+      // Partes da revisão dos módulos (24/11/2026, professor): o número corrido do quadro, o das citações ("C03, quadro 15"), em vez
+      // de "1/4"; a posição na parte vai no título do item. Questões e "Por que vale?" seguem com "1/4".
+      g.ks.forEach(function(k,j){var c=qs[k].dataset.c,pos=(j+1)+'/'+g.ks.length;
+        h+='<button class="item" data-k="'+k+'"'+(c?' title="Quadro '+c+' · '+g.nome+', '+(j+1)+' de '+g.ks.length+'"':'')+'><span class="n">'+(c||pos)+'</span><span class="t"></span></button>'})});
     var r=gl.querySelector('.rolar');r.innerHTML=h;
     [].forEach.call(r.querySelectorAll('.item'),function(b){var k=+b.dataset.k;b.querySelector('.t').textContent=tituloQuadro(qs[k],k);
       b.onclick=function(){var q=qs[k].dataset.q;if(qs[i].dataset.q!==q)abrirLista(q,null,true);ir(k,1,true);if(!document.body.classList.contains('fixo'))fecharGL()}});
@@ -1068,6 +1144,7 @@
     // acionar um botão que a pessoa não via.
     if(ctl.contains(e.target)||(barraTopo&&barraTopo.contains(e.target))){engolir=!ctl.classList.contains('ver');verMenu(4000);return}
     if(e.touches.length!==1||!aberto()||raiz.classList.contains('geral'))return;
+    if(e.target.closest&&e.target.closest('svg[data-pego]'))return;
     if(e.target.closest&&e.target.closest('input,select,button,a,.cena,.ctl,.barra,.controles,.indice,.alca,table.lig tr[data-x],.pts-tab'))return;
     if(gav&&gav.classList.contains('ver')&&!document.body.classList.contains('fixo'))return;
     tx=lx=e.touches[0].clientX;ty=ly=e.touches[0].clientY;horiz=false;vert=false;maxdy=0;
@@ -1260,10 +1337,32 @@
           var por={};[].forEach.call(b.querySelectorAll('p,tr'),function(l){if(l.classList.contains('s')||l.classList.contains('junto')||l.closest('svg'))return;
             if(![].some.call(l.querySelectorAll('mo'),function(o){return o.textContent.trim()==='='&&pp(o)===pp(l)}))return;var v=pp(l);if(v>1)por[v]=(por[v]||0)+1});
           for(var v in por)if(por[v]>=2){r.push('quadro '+(q.dataset.n||k+1)+': exemplo com a conta num passo só (passo '+v+')');break}});
+        // Lacunas vazias à vista juntas com larguras diferentes (29/11/2026, revisões do T01 da Matemática I: a largura entregava o
+        // tamanho da resposta, em mais de dez quadros): passo a passo, as lacunas visíveis e ainda vazias de cada grupo (a mesma coluna
+        // de uma tabela, ou o resto do quadro) têm de ter a mesma largura. Só com "lacunas_iguais" no disciplina.json.
+        if(document.documentElement.hasAttribute('data-lacunas-iguais')&&q.querySelector('.lacuna')){
+          var els=[].slice.call(q.querySelectorAll('[data-passo],[data-ate]')),mxl=maxPasso(q),ja={};
+          for(var pl=1;pl<=mxl;pl++){
+            els.forEach(function(e){e.classList.toggle('oculto',+(e.dataset.passo||1)>pl||(!!e.dataset.ate&&pl>+e.dataset.ate))});
+            var gr={};[].forEach.call(q.querySelectorAll('.lacuna'),function(l){if(l.closest('.oculto')||!l.getClientRects().length)return;
+              if([].some.call(l.children,function(c){return !c.classList.contains('oculto')}))return;
+              var td=l.closest('td'),gq=td?null:(function(){var ps=l.closest('.pistas');if(ps&&[].every.call(ps.querySelectorAll(':scope>.pista'),function(x){return x.querySelectorAll('.lacuna').length<=1}))return ps;return l.closest('p')||q})(),ch=td?('t'+[].indexOf.call(document.querySelectorAll('table'),td.closest('table'))+':'+td.cellIndex):('g'+[].indexOf.call(q.querySelectorAll('*'),gq));
+              (gr[ch]=gr[ch]||[]).push(l.getBoundingClientRect().width)});
+            for(var g in gr){var w=gr[g];if(w.length<2)continue;var mn=Math.min.apply(null,w),mxw=Math.max.apply(null,w);
+              if(mxw>mn*1.06+1){var t='quadro '+(q.dataset.n||k+1)+': lacunas vazias de larguras diferentes (passo '+pl+': '+w.map(function(x){return Math.round(x)}).join(', ')+' px)';
+                if(!ja[g]){ja[g]=1;r.push(t)}}}}
+          els.forEach(function(e){e.classList.remove('oculto')})}
         [].forEach.call(q.querySelectorAll('.oculto'),function(e){e.classList.remove('oculto')});
         var nome=q.dataset.n||('divisor '+(k+1)),inn=q.querySelector('.in'),qr=q.getBoundingClientRect(),pe=q.querySelector('.pe'),limite=pe?pe.getBoundingClientRect().top-qr.width*0.004:qr.bottom-qr.height*0.035;
         var ult=0,dir=0;[].forEach.call(inn.children,function(c){var b=c.getBoundingClientRect();ult=Math.max(ult,b.bottom);dir=Math.max(dir,b.right)});
+        // Espaço livre distribuído (o gráfico e o Venn têm margin:auto e se centram no que sobra, empurrando o resto para o pé): ali
+        // há folga de verdade, e a conferência do rodapé não acusa.
+        function sobra(inn,qr){var ks=[].filter.call(inn.children,function(c){return c.getClientRects().length}),g=parseFloat(getComputedStyle(inn).rowGap)||0;
+          for(var i=1;i<ks.length;i++){if(ks[i].getBoundingClientRect().top-ks[i-1].getBoundingClientRect().bottom>g+qr.width*0.008)return true}return false}
         if(ult>limite+1)r.push('quadro '+nome+': passa da altura em '+((ult-limite)/qr.width*100).toFixed(1)+' cqw');
+        // Conteúdo rente ao rodapé (29/11/2026, revisões do T01 da Matemática I: "quase encostando"): folga menor que a pedida no
+        // disciplina.json ("folga_rodape", em cqw). Só nas disciplinas que a pedem.
+        else if(document.documentElement.dataset.folgaRodape&&!q.matches('.divisor')&&(limite-ult)/qr.width*100<+document.documentElement.dataset.folgaRodape&&!sobra(inn,qr))r.push('quadro '+nome+': rente ao rodapé ('+((limite-ult)/qr.width*100).toFixed(1)+' cqw de folga)');
         // Espaço sobrando embaixo de um quadro com gráfico (19/11/2026, professor: "a figura não pode crescer?"): dica, não problema;
         // o gráfico tinha sido encolhido quando o que passava da altura era o texto. Quadros centrados ficam de fora.
         else if(inn.querySelector('svg.graf')&&!q.classList.contains('centro')&&(limite-ult)/qr.width*100>6)dicas.push('dica: quadro '+nome+': sobram '+((limite-ult)/qr.width*100).toFixed(0)+' cqw embaixo; o gráfico pode crescer');
@@ -1284,6 +1383,18 @@
           var ws=parseFloat(s.style.width);if(ws&&b.width<ws/100*qr.width*0.88)r.push('quadro '+nome+': gráfico encolhido para '+(b.width/qr.width*100).toFixed(0)+' de '+ws+' cqw')});
         // Avisos da montagem do gráfico (data-aviso): campo com escalas diferentes, seta da linha de fase sem espaço (19/11/2026).
         [].forEach.call(inn.querySelectorAll('svg.graf[data-aviso]'),function(s){var t='quadro '+nome+': '+s.dataset.aviso;if(r.indexOf(t)<0)r.push(t)});
+        // Número do eixo que a montagem tirou por cruzar com outro (data-escondidos, 30/11/2026, professor: "como, com todas as
+        // conferências?"): se o texto do quadro ou um rótulo do desenho cita esse número, o aluno não acha onde ele está no eixo
+        // (o −2 da reta-guia do B19, o −1 da imagem no B10). Conta o texto da coluna do gráfico (.pilha), ou do quadro, sem os números dos
+        // eixos (.tk); número escrito num rótulo
+        // do próprio desenho, como o ponto (0, −1), não conta: o aluno o vê.
+        [].forEach.call(inn.querySelectorAll('svg.graf[data-escondidos]'),function(s){
+          var cl=(s.closest('.pilha')||inn).cloneNode(true);[].forEach.call(cl.querySelectorAll('.tk'),function(e){e.remove()});
+          var txt=cl.textContent.replace(/\u2212/g,'-').replace(/\s+/g,' ').replace(/- /g,'-');
+          var nosrot=[].map.call(s.querySelectorAll('text:not(.tk),.lbf'),function(e){return e.textContent}).join(' ').replace(/\u2212/g,'-').replace(/\s+/g,' ').replace(/- /g,'-');
+          s.dataset.escondidos.split(' ').forEach(function(n){var m=n.replace(/\u2212/g,'-').replace(/\s+/g,'');
+            var re=new RegExp('(^|[^0-9A-Za-z,)])'+m.replace(/[-.]/g,'\\$&')+'(?![0-9A-Za-z])');
+            if(re.test(txt)&&!re.test(nosrot)){var t='quadro '+nome+': número do eixo tirado (cruza com o do outro eixo) e citado no quadro: '+n;if(r.indexOf(t)<0)r.push(t)}})});
         // Controle (deslizador) mais largo que a coluna do gráfico: invade o texto ou a borda do bloco, sem passar do quadro (T18, 15/11/2026).
         [].forEach.call(inn.querySelectorAll('.anima .controle'),function(c){var an=c.closest('.anima').getBoundingClientRect(),b=c.getBoundingClientRect();
           if(b.width&&(b.right>an.right+qr.width*0.003||b.left<an.left-qr.width*0.003)){var t='quadro '+nome+': controle passa da coluna do gráfico';if(r.indexOf(t)<0)r.push(t)}});
@@ -1302,7 +1413,7 @@
           {var lim=(s.closest('.bloco')||q).getBoundingClientRect();ts.forEach(function(x){if(x.b.right>lim.right||x.b.left<lim.left||x.b.top<lim.top||x.b.bottom>lim.bottom){var m='quadro '+nome+': rótulo sai do '+(s.closest('.bloco')?'bloco':'quadro')+onde+': '+x.t;if(r.indexOf(m)<0)r.push(m)}})}
           // Rótulo do gráfico que passa da borda do desenho: invade a coluna ao lado sem sair do quadro (17/11/2026, B01 da ED,
           // professor: "sobreposição"). Os números e os nomes dos eixos ficam de fora (o nome do eixo x fica depois da seta).
-          if(s.classList.contains('graf')){var sb=s.getBoundingClientRect();[].forEach.call(s.querySelectorAll('text,.lbf'),function(e){
+          if(s.classList.contains('graf')||s.classList.contains('flechas')){var sb=s.getBoundingClientRect();[].forEach.call(s.querySelectorAll('text,.lbf'),function(e){
             if(e.classList.contains('tk')||e.classList.contains('axl')||getComputedStyle(e).visibility==='hidden')return;
             var bb;if(e.classList.contains('lbf')){var g=document.createRange();g.selectNodeContents(e);bb=g.getBoundingClientRect()}else bb=e.getBoundingClientRect();
             if(bb.width&&(bb.right>sb.right+2||bb.left<sb.left-2)){var m='quadro '+nome+': rótulo sai do gráfico'+onde+': '+(e.textContent||'').trim().slice(0,30)+' ('+(bb.right>sb.right+2?'direita ':'esquerda ')+Math.ceil(Math.max(bb.right-sb.right,sb.left-bb.left)/qr.width*1000)+')';if(r.indexOf(m)<0)r.push(m)}})}
@@ -1322,7 +1433,7 @@
               achou=formas.some(function(f){if(eixo&&(f.classList.contains('ax')||f.classList.contains('seta')))return false;
                 try{return f.isPointInStroke(p)||(f.tagName==='circle'&&+f.getAttribute('r')<15&&f.isPointInFill(p))}catch(x){return false}})}
             if(achou){var m='quadro '+nome+': rótulo encosta em linha ou ponto'+onde+': '+(e.textContent||'').trim().slice(0,30);if(r.indexOf(m)<0)r.push(m)}})}
-        [].forEach.call(inn.querySelectorAll('svg.graf,svg.circ'),function(s){rotulos(s,'')});
+        [].forEach.call(inn.querySelectorAll('svg.graf,svg.circ,svg.flechas'),function(s){rotulos(s,'')});
         // A dica de atalhos fica sempre à vista: não pode cobrir o conteúdo do quadro.
         if(animacoes.some(function(a){return a.q===q})){i=k;marcarEscolhido();var da=atalhos.getBoundingClientRect();
           [].forEach.call(inn.querySelectorAll('h2,h3,p,li,table,.controle,svg.graf text'),function(c){var b;if(/^(H2|H3|P|LI)$/.test(c.tagName)){var g=document.createRange();g.selectNodeContents(c);b=g.getBoundingClientRect()}else b=c.getBoundingClientRect();
@@ -1392,6 +1503,15 @@
           if(!g.closest('[aria-label]')||l==='')r.push('quadro '+nome+': figura sem descrição (aria-label)')});
       });
       if(lista&&document.querySelector('main merror'))r.push('página da lista: erro em fórmula');
+      // O mesmo cuidado com o número de eixo tirado, nos gráficos fora dos quadros (enunciados das listas e das questões dos módulos:
+      // o B19, questão 9, 30/11/2026): vale o texto da questão inteira, com o gabarito e a resolução (lá estava o c = −2 lido no eixo).
+      [].forEach.call(document.querySelectorAll('svg.graf[data-escondidos]'),function(s){if(s.closest('.quadro'))return;
+        var cx=s.closest('.questao')||s.closest('.enun,article,section')||s.parentElement,cl=cx.cloneNode(true);[].forEach.call(cl.querySelectorAll('.tk'),function(e){e.remove()});
+        var txt=cl.textContent.replace(/\u2212/g,'-').replace(/\s+/g,' ').replace(/- /g,'-'),qh=cx.querySelector('h2,h3'),nm=qh?qh.textContent.trim().slice(0,30):'enunciado';
+        var nosrot=[].map.call(s.querySelectorAll('text:not(.tk),.lbf'),function(e){return e.textContent}).join(' ').replace(/\u2212/g,'-').replace(/\s+/g,' ').replace(/- /g,'-');
+        s.dataset.escondidos.split(' ').forEach(function(n){var m=n.replace(/\u2212/g,'-').replace(/\s+/g,'');
+          var re=new RegExp('(^|[^0-9A-Za-z,)])'+m.replace(/[-.]/g,'\\$&')+'(?![0-9A-Za-z])');
+          if(re.test(txt)&&!re.test(nosrot)){var t=nm+': número do eixo tirado (cruza com o do outro eixo) e citado: '+n;if(r.indexOf(t)<0)r.push(t)}})});
       // Fontes em recursos/fontes/ (09/11/2026): se uma não carrega, o navegador troca a letra sem avisar.
       var falhas=[],carregadas={};document.fonts.forEach(function(f){var n=f.family.replace(/"/g,'');
         if(f.status==='error')falhas.push(n+' '+f.weight+(f.style!=='normal'?' '+f.style:''));if(f.status==='loaded')carregadas[n]=1});

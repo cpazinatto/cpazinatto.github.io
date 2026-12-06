@@ -170,13 +170,15 @@ function sincronizar(rel, op) {
       };
       FILAS[rel].ordenar(op.prioridade, op.pagina);
       avisar(Object.assign({ estado: 'baixando', feitos: feitos, total: total }, base));
+      // Versão de cada recurso (02/12/2026, montagem modular): o ?v= das páginas é o resumo do próprio arquivo, o mesmo do pacote.
+      function vDe(a) { return /(^|\/)recursos\//.test(a) ? p.arquivos[a][0] : ''; }
       function um(a) {
-        var rec = /(^|\/)recursos\//.test(a), url = RAIZ + a + (rec ? '?v=' + p.v : '');
+        var url = RAIZ + a + (vDe(a) ? '?v=' + vDe(a) : '');
         return fetch(url, { cache: 'no-cache' }).then(function (resp) {
           if (!resp.ok) throw new Error(a + ': ' + resp.status);
           return resp.arrayBuffer().then(function (buf) {
             return resumo(buf).then(function (h) {
-              var r = new Response(buf, { headers: { 'content-type': resp.headers.get('content-type') || 'application/octet-stream', 'x-off-v': rec ? p.v : '' } });
+              var r = new Response(buf, { headers: { 'content-type': resp.headers.get('content-type') || 'application/octet-stream', 'x-off-v': vDe(a) } });
               return c.put(chave(RAIZ + a), r).then(function () {
                 // Resumo diferente do pacote: o servidor ainda mandou a versão velha (o GitHub Pages leva um minuto). Guarda, mas
                 // não marca: a próxima sincronia pede de novo.
@@ -193,13 +195,13 @@ function sincronizar(rel, op) {
       // Dois arquivos por vez (seção 2.3): a página que a pessoa abre no meio não espera muito pela rede.
       function trabalhador() { var a = fila.shift(); return a ? um(a).then(trabalhador) : Promise.resolve(); }
       var ts = []; for (var k = 0; k < JUNTOS; k++) ts.push(trabalhador());
-      // Recurso que não mudou mas veio com outra versão no endereço (o ?v= é um só para todos): ganha a versão nova sem descer
-      // de novo, para a página nova (que pede ?v= novo) achá-lo guardado.
+      // Recurso que não mudou mas está guardado com outra marca de versão (guardado antes da versão por arquivo, quando o ?v= era
+      // um só para todos): ganha a versão dele sem descer de novo, para a página (que pede ?v= do arquivo) achá-lo guardado.
       function retag(a) {
         return c.match(chave(RAIZ + a)).then(function (g) {
-          if (!g || g.headers.get('x-off-v') === p.v) return;
+          if (!g || g.headers.get('x-off-v') === vDe(a)) return;
           return g.blob().then(function (b) {
-            return c.put(chave(RAIZ + a), new Response(b, { headers: { 'content-type': g.headers.get('content-type') || 'application/octet-stream', 'x-off-v': p.v } }));
+            return c.put(chave(RAIZ + a), new Response(b, { headers: { 'content-type': g.headers.get('content-type') || 'application/octet-stream', 'x-off-v': vDe(a) } }));
           });
         });
       }

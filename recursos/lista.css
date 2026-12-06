@@ -50,6 +50,7 @@ body.visor-aberto .barra{display:flex;position:fixed;left:0;right:0;bottom:0;hei
 .barra span{color:var(--apoio);font-size:15px;min-width:7em;text-align:center;font-variant-numeric:tabular-nums}
 .pag-lista .ctl:not(.atalhos){display:none}
 body.pag-lista:not(.visor-aberto) .atalhos{display:none!important}
-@media(max-width:620px){main{font-size:17px}.enun .col{grid-template-columns:1fr}.enun .graf{width:100%!important}.questao h2{font-size:19px}}
+@media(max-width:620px){main{font-size:17px}.enun .col{grid-template-columns:1fr}.enun .graf,.enun .flechas{width:100%!important}/* itens curtos lado a lado: no celular, quebram a linha (25/11/2026; passavam da tela no T04 e no T06 de Matemática I) */:is(.enun,.gab) .itens{display:flex;flex-wrap:wrap;gap:10px 22px}/* no gabarito, a figura também ocupa a largura (25/11/2026, T03 de Matemática I) */.gab .col{grid-template-columns:1fr!important}.gab .graf,.gab .flechas{width:100%!important}/* tabela legível no celular (25/11/2026; desde 30/11/2026 no tamanho do texto, professor: "Faz os menores", a tabela da Q6 do T07 de Matemática I saía com 13px), rolando de lado se não couber */.enun table:not(.qs):not(.passos-conta){font-size:1em;display:block;max-width:100%;overflow-x:auto}.questao h2{font-size:19px}}
+@media(max-width:620px){body.visor-aberto .barra #vpasso{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;font-size:14px}.barra .botao{flex:none}.barra span{min-width:0}.barra kbd{display:none}.barra [data-v=ind]::before{content:"☰"}.barra{gap:6px}.barra .botao{min-width:40px}}
 @media(orientation:portrait) and (max-width:620px){body.visor-aberto .resol.aberta::before{content:"Gire o celular para ver maior.";color:var(--apoio);font-size:14px;margin-bottom:8px}}
 }

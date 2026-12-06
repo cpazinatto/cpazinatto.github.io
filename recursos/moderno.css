@@ -93,14 +93,16 @@ body.visor-aberto .barra{left:50%;right:auto;bottom:12px;height:auto;transform:t
 .barra .botao:hover:not(:disabled){background:var(--grade)}
 .barra .sep{width:1px;height:22px;background:var(--grade);min-width:0;padding:0;margin:0 4px}
 .barra kbd{font:12px var(--f-texto);border:1px solid var(--grade);border-radius:4px;padding:0 4px;color:var(--apoio)}
-.barra #vpasso{min-width:6em}
+/* Numa linha só (24/11/2026): com left:50%, a pílula só tinha metade da tela para o texto, e em 390 px "Parte 5 · passo 15 de 15"
+   quebrava em três linhas e o aviso do fim ficava por cima dela. */
+.barra #vpasso{min-width:6em;white-space:nowrap}
 @media (max-width:700px){.barra .tx{display:none}}
 /* O quadro tem o mesmo tamanho de antes (o --conferir mede nele) e fica no meio da área acima da pílula, que é dona da faixa de baixo. */
 body.visor-aberto .resol.aberta{padding:0 0 64px}
 body.fixo.visor-aberto .resol.aberta{padding-left:var(--larg-ind)}
 body.fixo.visor-aberto .resol.aberta .quadro{width:min(calc(100vw - var(--larg-ind)),calc((100vh - 64px)*1.7778))}
 .fim-q{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);z-index:9;background:var(--texto);color:var(--fundo);border-radius:10px;padding:8px 14px;
-  font:14px var(--f-texto);display:none;max-width:calc(100vw - 32px);text-align:center}
+  font:14px var(--f-texto);display:none;width:max-content;max-width:calc(100vw - 32px);text-align:center}
 body.visor-aberto .fim-q.ver{display:block}
 .pag-lista .indice{z-index:12}
 .pag-lista .indice .g{margin:12px 6px 4px;font-size:13px;font-weight:700;display:flex;gap:8px;align-items:center}
