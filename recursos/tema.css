@@ -352,6 +352,9 @@ table.qs{align-self:center;margin:0 auto;font-size:calc(3.2cqw*var(--tam))}
 .col .qs .s{min-width:3.4cqw}
 .col .qs td.r{padding-right:1cqw}
 /* Nome de curva no texto, na cor dela (18/11/2026): a legenda diz qual é qual sem depender do traço. */
+/* Número alinhado na coluna (alinharNumeros, 06/12/2026): a caixa abraça só o número; no Safari, sem isto, ela tomava a largura da
+   célula e a medida do deslocamento saía errada (T02 da Matemática I, quadro 40). */
+.alnum{display:inline-block}
 .cor-a{color:var(--curva-a);font-weight:700}.cor-b{color:var(--curva-b);font-weight:700}.cor-c{color:var(--curva-c);font-weight:700}.cor-d{color:var(--curva-d);font-weight:700}.cor-e{color:var(--curva-e);font-weight:700}
 .qs .mais{color:var(--curva-b);font-weight:700}
 .qs .menos{color:var(--curva-a);font-weight:700}

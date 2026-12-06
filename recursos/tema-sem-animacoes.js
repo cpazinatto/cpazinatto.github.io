@@ -83,6 +83,9 @@
       // Tabela deitada (x e f(x) em linhas, o nome à esquerda): cada coluna é um par, centralizado; alinhar as unidades deixaria a
       // linha do x com espaços desiguais. Fica como está.
       if(t.rows.length&&[].every.call(t.rows,function(tr){return tr.cells.length&&tr.cells[0].tagName==='TH'})&&[].some.call(t.rows[0].cells,function(c,i){return i>0&&c.tagName==='TD'}))return;
+      // Volta tudo ao natural antes de medir: limpar uma célula por vez mudava a largura da coluna no meio da medição, e o
+      // resultado alternava entre deslocar e alargar a cada chamada (06/12/2026).
+      [].forEach.call(t.querySelectorAll('.alnum'),function(sp){sp.style.left='';sp.style.paddingInlineStart='';sp.style.paddingInlineEnd=''});
       var cols={};
       // Coluna de cada célula contando as que descem de linhas de cima (rowspan), como no pote do T08 da Matemática I.
       var ocup=[];
@@ -102,13 +105,19 @@
         var todas=nums.concat(cab).map(function(c){
           var sp=c.querySelector(':scope>.alnum');
           if(!sp){sp=document.createElement('span');sp.className='alnum';while(c.firstChild)sp.appendChild(c.firstChild);c.appendChild(sp)}
-          sp.style.left='';
-          var r=sp.getBoundingClientRect(),f=0,cs=getComputedStyle(c),cr=c.getBoundingClientRect();
+          // A medida é a do próprio número (o conteúdo da caixa), não a da caixa: no Safari a caixa às vezes toma a largura da célula.
+          var rg=document.createRange();rg.selectNodeContents(sp);var r=rg.getBoundingClientRect(),f=0,cs=getComputedStyle(c),cr=c.getBoundingClientRect();
           if(c.tagName==='TD'){var tw=document.createTreeWalker(sp,NodeFilter.SHOW_TEXT),n;
             while((n=tw.nextNode())){var i=n.textContent.indexOf(',');if(i>=0){var g=document.createRange();g.setStart(n,i);g.setEnd(sp,sp.childNodes.length);f=g.getBoundingClientRect().width;break}}}
-          return {sp:sp,x:r.right-f,int:r.width-f,frac:f,L:cr.left+(parseFloat(cs.paddingLeft)||0)*esc,R:cr.right-(parseFloat(cs.paddingRight)||0)*esc}});
+          return {sp:sp,x:r.right-f,int:r.width-f,frac:f,L:cr.left+(parseFloat(cs.paddingLeft)||0)*esc,R:cr.right-(parseFloat(cs.paddingRight)||0)*esc,BL:cr.left,BR:cr.right}});
         var lo=Math.max.apply(null,todas.map(function(o){return o.L+o.int})),hi=Math.min.apply(null,todas.map(function(o){return o.R-o.frac}));
+        // Sem folga no miolo da célula, o número pode usar a margem interna dela, sem passar da borda
+        // (T10 da Matemática I, quadro 22: o 0,5 na coluna estreita do a).
+        if(lo>hi+.5){lo=Math.max.apply(null,todas.map(function(o){return o.BL+o.int+1}));hi=Math.min.apply(null,todas.map(function(o){return o.BR-o.frac-1}))}
         var med=todas.reduce(function(s,o){return s+o.x},0)/todas.length,alvo=lo>hi?lo:Math.min(Math.max(med,lo),hi);
+        // Nem com a margem cabe (x³ = 0,000729 e 729 no B15 do Cálculo): a coluna fica como era. Alargar a coluna foi tentado e saiu
+        // (06/12/2026): no Safari, em coluna no limite, a tabela passava do lugar dela (T02 da Matemática I, quadro 40).
+        if(lo>hi+.5)return;
         todas.forEach(function(o){var d=(alvo-o.x)/esc;if(Math.abs(d)>=.3){o.sp.style.position='relative';o.sp.style.left=(d/(parseFloat(getComputedStyle(o.sp).fontSize)||16)).toFixed(3)+'em'}});
       });
     });
